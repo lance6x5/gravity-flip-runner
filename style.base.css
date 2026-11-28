@@ -49,6 +49,7 @@ body {
 
 /* ---------------------------------------------------------------- header */
 .arcade-header {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -152,6 +153,25 @@ body {
 :focus-visible {
   outline: 3px solid var(--accent-3);
   outline-offset: 2px;
+}
+
+/* "Install app" button (shared/install.js) sized like the other header controls */
+.arcade-header .pwa-install-btn {
+  min-height: var(--tap);
+  min-width: var(--tap);
+  margin-left: 0;
+  justify-content: center;
+  border: 2px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.arcade-header .pwa-install-btn:hover {
+  border-color: var(--accent-2);
+}
+
+.arcade-header .pwa-install-help {
+  top: 100%;
 }
 
 /* ---------------------------------------------------------------- stage */

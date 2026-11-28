@@ -7,8 +7,8 @@
 //   kit.ui.bind({ canPause, onPause, onResume, onRestart, onModeChange });
 //   kit.expose({ forceGameOver, getState });   // test hooks used by the smoke test
 //
-// It applies the theme, wires the page chrome, registers the service worker, and loads the
-// anonymous visit counter. No game logic lives here.
+// It applies the theme, wires the page chrome, adds the "Install app" button, registers the
+// service worker, and loads the anonymous visit counter. No game logic lives here.
 
 import { createStore, createScores } from './scores.js';
 import { createAudio } from './audio.js';
@@ -17,6 +17,7 @@ import { createUI } from './ui.js';
 import { createEngine } from './engine.js';
 import { createInput } from './input.js';
 import { fetchVisits, formatVisits, counterKey } from './visits.js';
+import { initInstallButton } from './install.js';
 
 /** Validate the per-game config early so mistakes show up in the console during development. */
 export function validateConfig(config) {
@@ -41,6 +42,16 @@ export function registerServiceWorker(path = './sw.js') {
 export function bootArcade(config) {
   const problems = validateConfig(config);
   if (problems.length) console.warn('[arcade] config problems:', problems.join('; '));
+
+  // "Install app" button (only when the browser says the game is installable, or iOS instructions).
+  // Called first because beforeinstallprompt can fire right after load. Disable with install: false.
+  if (config.install !== false) {
+    try {
+      initInstallButton({ appName: config.brand, selector: config.install?.selector || '.arcade-header .controls' });
+    } catch {
+      /* never block the game */
+    }
+  }
 
   const store = createStore(config.id);
   const scores = createScores(store, { lowerIsBetter: !!config.lowerIsBetter });

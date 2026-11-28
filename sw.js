@@ -27,6 +27,8 @@ const ASSETS = [
   './shared/feedback.js',
   './shared/fx.js',
   './shared/input.js',
+  './shared/install.css',
+  './shared/install.js',
   './shared/scores.js',
   './shared/ui.js',
   './shared/visits.js',

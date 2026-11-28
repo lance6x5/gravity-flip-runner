@@ -308,6 +308,20 @@ await step('service worker installs and the page reloads offline', async () => {
   return `cache ${cacheName}; offline page: ${ok}`;
 });
 
+await step('installable PWA + Install app button', async () => {
+  await load();
+  await sleep(2500);
+  const inst = await send('Page.getInstallabilityErrors');
+  const errs = (inst.result?.installabilityErrors || []).map((e) => e.errorId);
+  const btn = await ev(`(() => { const b = document.querySelector('.pwa-install-btn'); return b ? (b.hidden ? 'hidden' : 'visible') : 'none'; })()`);
+  assert(!errs.length, `installability errors: ${errs.join(', ')}`);
+  if (btn === 'visible') {
+    const overlap = await ev(`(() => { const a = document.querySelector('.pwa-install-btn').getBoundingClientRect(); const c = document.getElementById('game').getBoundingClientRect(); return !(a.bottom <= c.top || a.top >= c.bottom || a.right <= c.left || a.left >= c.right); })()`);
+    assert(!overlap, 'Install button overlaps the game canvas');
+  }
+  return `no installability errors; button ${btn}`;
+});
+
 const origin = new URL(URL_).origin;
 const exceptions = events.filter((e) => e.method === 'Runtime.exceptionThrown').map((e) => e.params.exceptionDetails.exception?.description?.slice(0, 300) || e.params.exceptionDetails.text);
 const consoleErr = events.filter((e) => e.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'assert'].includes(e.params.type)).map((e) => e.params.args.map((a) => a.value ?? a.description).join(' ').slice(0, 300));

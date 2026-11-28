@@ -16,6 +16,7 @@ All notable changes to Flipside are documented here. The format is based on
 - How to Play dialog (shown on first visit, any time via "?"), pause/resume with P, Esc or the pause button, auto-pause when the tab is hidden, and a game-over screen with score, best score, a "New high score!" celebration and Play again.
 - Synthesized retro sound effects and jingles (Web Audio, no audio files) with a global mute shared by all Family Arcade games; particles, screen shake and squash effects that respect `prefers-reduced-motion`.
 - Fixed-timestep loop (same speed at 60/120/144 Hz), crisp high-DPI canvas that adapts its width to the screen, touch-friendly 48px controls, no page scroll or pinch-zoom inside the game.
+- "Install app" button in the header, shown only when the browser can install the game (or with Add to Home Screen instructions on iPhone/iPad), hidden once installed.
 - Installable, offline-capable PWA with a hand-written service worker (`familyArcade-gravity-flip-runner-v1.0.0`) that only ever deletes its own old caches and never touches the visit counter request.
 - Branding: Flipside logo and mark (a runner flipping from the floor to the ceiling), favicon, SVG + PNG PWA icons, neon magenta/cyan/gold palette.
 - In-app Feedback menu (footer and pause menu) that opens pre-filled GitHub issue forms, issue templates, and CONTRIBUTING.md with the triage flow.

@@ -38,7 +38,7 @@ How to Play opens automatically on your first visit and any time from the **?** 
 - Zero dependencies, no build step: plain HTML, CSS and ES modules, Canvas 2D graphics and Web Audio sound.
 - Procedurally generated, always-solvable levels (tested across many random seeds).
 - Fixed-timestep game loop, so the game runs at the same speed on 60 Hz and 120 Hz screens; crisp on high-DPI screens; the play field widens on landscape screens.
-- Works offline after the first visit (great for car trips) and can be installed as an app.
+- Works offline after the first visit (great for car trips) and can be installed as an app: an **Install app** button appears in the header when your browser supports it (on iPhone/iPad it shows the Share > Add to Home Screen steps).
 - Respects `prefers-reduced-motion` (gentler shake, fewer particles, no flashing).
 - Kid-safe: no ads, no accounts, no links out except the homepage, feedback and license links.
 
@@ -74,7 +74,7 @@ GitHub Pages serves the `main` branch root as-is (`.nojekyll` is present). Every
 | `logic.js` | Pure game rules: world generation, physics, collisions, scoring (unit-tested) |
 | `arcade.config.js` | Per-game kit configuration (id, brand, version, repo, colours, How to Play text) |
 | `version.js` | The version shown in the footer and pause menu |
-| `shared/` | The **Family Arcade kit**: `arcade.js` (bootstrap), `audio.js`, `scores.js`, `input.js`, `ui.js`, `fx.js`, `engine.js`, `feedback.js`, `visits.js` |
+| `shared/` | The **Family Arcade kit**: `arcade.js` (bootstrap), `install.js` + `install.css` (Install app button), `audio.js`, `scores.js`, `input.js`, `ui.js`, `fx.js`, `engine.js`, `feedback.js`, `visits.js` |
 | `style.base.css` | Kit base styles (header, dialogs, footer) |
 | `sw.js`, `manifest.json`, `icons/` | PWA files |
 | `tests/` | `logic.test.mjs`, `kit.test.mjs`, `helpers.mjs`, `smoke.mjs` |
@@ -87,7 +87,7 @@ The kit is game-agnostic: a new game copies `shared/`, `style.base.css`, `sw.js`
 import config from './arcade.config.js';
 import { bootArcade } from './shared/arcade.js';
 
-const kit = bootArcade(config); // theme, header, dialogs, footer, feedback, service worker, visit counter
+const kit = bootArcade(config); // theme, header, dialogs, footer, feedback, Install app button, service worker, visit counter
 const engine = kit.createEngine({ canvas, container, height: 480, minAspect: 4 / 3, maxAspect: 16 / 9, update, render });
 const input = kit.createInput({ element: canvas, keys: { left: ['ArrowLeft'] }, toLogical: engine.toLogical, isBlocked: () => kit.ui.isBlocking() });
 kit.ui.bind({ canPause, onPause, onResume, onRestart, onModeChange });

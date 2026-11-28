@@ -212,7 +212,7 @@ test('service worker precaches every runtime file, and only files that exist', (
     assert.ok(existsSync(join(ROOT, a)), `missing precached file ${a}`);
   }
   const runtime = [
-    ...readdirSync(join(ROOT, 'shared')).filter((f) => f.endsWith('.js')).map((f) => `./shared/${f}`),
+    ...readdirSync(join(ROOT, 'shared')).filter((f) => /\.(js|css)$/.test(f)).map((f) => `./shared/${f}`),
     ...readdirSync(ROOT).filter((f) => /\.(js|css|html|json)$/.test(f) && !['sw.js', 'package.json', '404.html'].includes(f)).map((f) => `./${f}`),
     ...readdirSync(join(ROOT, 'icons')).map((f) => `./icons/${f}`)
   ];
@@ -233,6 +233,7 @@ test('index.html uses only relative paths and has the arcade skeleton', () => {
   assert.match(html, /href="https:\/\/lance6x5\.github\.io\/"/, 'More games / More apps link');
   assert.match(html, new RegExp(`https://github.com/${config.repo}/blob/main/LICENSE.md`), 'license link');
   assert.match(html, /silverlight-mark\.svg/);
+  assert.match(html, /href="\.\/shared\/install\.css"/, 'install button styles linked');
   assert.match(html, /<meta name="author" content="Silverlight DevTech">/);
   assert.match(html, new RegExp(`<title>[^<]*${config.brand}`));
   assert.doesNotMatch(html, /\{\{[A-Z_]+\}\}/, 'all template placeholders replaced');

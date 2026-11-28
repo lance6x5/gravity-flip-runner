@@ -291,9 +291,10 @@ export function createUI({ config, scores, audio, store = null }) {
   btnPro?.addEventListener('click', () => setMode('pro'));
   setModeButtons();
   // Mouse/touch clicks on header buttons shouldn't leave focus there (Space would re-click them).
-  document.querySelectorAll('.arcade-header button, .arcade-header a').forEach((b) =>
-    b.addEventListener('pointerup', () => setTimeout(() => !openDialogs().length && focusGame(), 0))
-  );
+  // (Delegated, so buttons added later, like "Install app", are covered too.)
+  document.querySelector('.arcade-header')?.addEventListener('pointerup', (e) => {
+    if (e.target.closest?.('button, a')) setTimeout(() => !openDialogs().length && focusGame(), 0);
+  });
 
   // ---- Global keys: P / Esc pause ----
   window.addEventListener('keydown', (e) => {
