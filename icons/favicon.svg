@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Flipside mark">
+  <!-- Flipside mark: a runner on the floor flips to the ceiling (original artwork, Silverlight DevTech). -->
+  <defs>
+    <linearGradient id="fs-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1d68"/><stop offset="1" stop-color="#120d2e"/></linearGradient>
+    <clipPath id="fs-clip"><rect x="1" y="1" width="62" height="62" rx="14"/></clipPath>
+  </defs>
+  <g clip-path="url(#fs-clip)">
+    <rect x="1" y="1" width="62" height="62" fill="url(#fs-bg)"/>
+    <rect x="1" y="1" width="62" height="10" fill="#ff3ea5"/>
+    <rect x="1" y="53" width="62" height="10" fill="#23e5ff"/>
+  </g>
+  <path d="M19 33 C19 25 24 21.5 31 21.5" fill="none" stroke="#ffd23f" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="0.1 6.5"/>
+  <path d="M29.5 17 L35 21.5 L29.5 26" fill="none" stroke="#ffd23f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <g>
+    <rect x="9" y="36" width="17" height="17" rx="4.5" fill="#23e5ff"/>
+    <rect x="9" y="36" width="17" height="4.5" rx="2.5" fill="#ff3ea5"/>
+    <rect x="12" y="42.5" width="13" height="6" rx="3" fill="#120d2e"/>
+    <rect x="18" y="43.8" width="2" height="3.4" fill="#fff"/><rect x="21.5" y="43.8" width="2" height="3.4" fill="#fff"/>
+  </g>
+  <g transform="translate(0 40) scale(1 -1)">
+    <rect x="38" y="12" width="17" height="17" rx="4.5" fill="#23e5ff"/>
+    <rect x="38" y="12" width="17" height="4.5" rx="2.5" fill="#ff3ea5"/>
+    <rect x="41" y="18.5" width="13" height="6" rx="3" fill="#120d2e"/>
+    <rect x="47" y="19.8" width="2" height="3.4" fill="#fff"/><rect x="50.5" y="19.8" width="2" height="3.4" fill="#fff"/>
+  </g>
+</svg>
