@@ -14,7 +14,7 @@ export function prefersNoTracking(nav) {
   return nav.doNotTrack === '1' || nav.globalPrivacyControl === true;
 }
 
-/** Counter key for a game, e.g. "lance6x5.github.io/gravity-flip-runner". */
+/** Counter key for a game, e.g. "lance6x5.github.io/my-game". */
 export function counterKey(owner, id) {
   return `${owner}.github.io/${id}`;
 }

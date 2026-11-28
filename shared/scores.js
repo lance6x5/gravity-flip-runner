@@ -17,7 +17,7 @@ function safeLocalStorage() {
   }
 }
 
-/** Build the storage key prefix for a game id, e.g. "familyArcade:gravity-flip-runner:". */
+/** Build the storage key prefix for a game id, e.g. "familyArcade:my-game:". */
 export function gamePrefix(id) {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(String(id))) throw new Error(`Invalid game id: ${id}`);
   return `${ARCADE_PREFIX}${id}:`;
