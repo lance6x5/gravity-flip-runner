@@ -205,7 +205,7 @@ export function createRun(mode = 'kid', seed = Date.now() >>> 0) {
     t: 0, d: 0, speed: cfg.speed0, ramp: 0,
     y: FLOOR_Y - PS, vy: 0, g: 1, grounded: true, coyote: 0, buffer: 0, bufferDir: null,
     airFlips: cfg.airFlips, lives: cfg.lives, invuln: 0,
-    stars: 0, streak: 0, streakT: 0, alive: true, score: 0, flips: 0
+    stars: 0, streak: 0, streakT: 0, alive: true, score: 0, flips: 0, lastHit: null
   };
 }
 
@@ -240,6 +240,7 @@ function tryFlip(s, want, events) {
 
 function hit(s, kind, events) {
   s.lives--;
+  s.lastHit = kind;
   s.streak = 0;
   events.push({ type: 'hit', kind, lives: s.lives });
   if (s.lives <= 0) {
@@ -346,4 +347,42 @@ export function stepRun(s, dt, want = null, ahead = 1600) {
   s.score = scoreFor(s.d, s.stars);
   pruneWorld(s.world, s.d - 200);
   return events;
+}
+
+// ---------------------------------------------------------------- palette flash gate
+
+/** Shortest gap between two full-field palette swaps: keeps flashes well under 3 per second. */
+export const SWAP_GAP = 0.35;
+
+/**
+ * Rate-limits the gravity palette swap. `want` is the palette the gravity asks for (0 or 1);
+ * the shown palette changes only when SWAP_GAP seconds have passed since the last change,
+ * so even frantic flipping never produces more than one swap every 0.35 s (< 1.5 flashes/s).
+ * Pure, so it can be unit-tested; call step(dt, want) every tick.
+ */
+export function createSwapGate(gap = SWAP_GAP) {
+  const g = { shown: 0, since: gap, swaps: 0 };
+  g.step = (dt, want) => {
+    g.since += dt;
+    if (want !== g.shown && g.since >= gap) {
+      g.shown = want;
+      g.since = 0;
+      g.swaps++;
+      return true;
+    }
+    return false;
+  };
+  g.reset = (to = 0) => {
+    g.shown = to;
+    g.since = gap;
+  };
+  return g;
+}
+
+/** Plain-language cause for the game-over screen. */
+export function causeText(kind) {
+  if (kind === 'spike') return 'A spike got you.';
+  if (kind === 'fall') return 'You fell through a hole.';
+  if (kind === 'mover') return 'A zapper got you.';
+  return 'Run over.';
 }

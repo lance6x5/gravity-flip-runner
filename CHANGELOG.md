@@ -6,6 +6,32 @@ All notable changes to Flipside are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
+### Changed
+
+- A new look: Flipside is now op-art, black and white with one signal red. The world is built from stripes, checks and concentric shapes, and it follows your device's light or dark setting.
+- Flipping gravity flips the colours too: the whole game inverts (black becomes white) in a quick wipe that follows your runner. To stay comfortable, the colours swap at most about three times a second however fast you tap.
+- The stripes in the background get tighter as you speed up, so you can feel your speed.
+- Hazards are bold red shapes: spikes are nested triangles, zappers are red bullseyes, and holes are hatched in red. Stars are black-and-white stars, so red always means danger.
+- New type: Unbounded for the score and headings, Onest for everything else. Both ship with the game, so it still works offline.
+- The score, stars and lives sit on their own plates, so a hole in the ceiling can no longer hide them.
+- How to Play opens with three illustrated steps (Flip, Dodge, Grab) and keeps "Let's play!" in reach while you scroll.
+- The game-over screen tells you what got you (a spike, a hole or a zapper), how far you are from your best, and how many flips you made. Beating your best shows a ring burst and the score in red.
+- New icons and logo in the same black, white and red.
+
+### Added
+
+- On a phone held upright, the space under the game is now a big "Tap to flip" pad in easy thumb reach. Tapping anywhere in the game area flips.
+- A checkered line marks where your farthest run ended, and the game cheers "New best!" the moment you pass your best score.
+- Calm patterns (in Pause and How to Play): keeps the stripes still and the colours steady when you flip. It is always on when your device asks for reduced motion.
+- Tapping Kid or Pro during a run now asks first, so a stray tap no longer throws your run away.
+- Screen readers hear when a run starts, when you lose a life, speed up or set a new best.
+
+### Fixed
+
+- The game-over screen no longer shows a stray "null" line.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added
@@ -25,5 +51,6 @@ All notable changes to Flipside are documented here. The format is based on
 - The reusable Family Arcade kit in `shared/` (audio, scores, input, ui, fx, engine, feedback, visits, bootstrap), configured per game by `arcade.config.js`.
 - Plain-Node tests (`node --test`) for game logic and the kit, plus a dependency-free headless-browser smoke test (`tests/smoke.mjs`).
 
-[Unreleased]: https://github.com/lance6x5/gravity-flip-runner/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/lance6x5/gravity-flip-runner/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/lance6x5/gravity-flip-runner/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/lance6x5/gravity-flip-runner/releases/tag/v1.0.0

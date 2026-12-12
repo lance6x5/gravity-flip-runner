@@ -56,7 +56,7 @@ export function bootArcade(config) {
   const store = createStore(config.id);
   const scores = createScores(store, { lowerIsBetter: !!config.lowerIsBetter });
   const audio = createAudio({ volume: config.volume ?? 0.35 });
-  const fx = createFx();
+  const fx = createFx(config.fxFont ? { font: config.fxFont } : {});
   const ui = createUI({ config, scores, audio, store });
 
   if (config.serviceWorker !== false) registerServiceWorker(config.serviceWorker || './sw.js');

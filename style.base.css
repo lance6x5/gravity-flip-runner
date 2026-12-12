@@ -1,20 +1,62 @@
-/* Family Arcade kit: base layout + chrome. Copy unchanged; theme it from arcade.config.js
-   (ui.js sets the custom properties below) and put game-specific tweaks in style.css. */
+/* Family Arcade kit: base layout + chrome, op-art edition (Flipside).
+   Black and white with one signal red. Tokens below are the only colours; light and dark follow
+   prefers-color-scheme. Game-specific pieces live in style.css. */
+
+@font-face {
+  font-family: "Unbounded";
+  src: url("./fonts/unbounded-latin-800-normal.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Onest";
+  src: url("./fonts/onest-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Onest";
+  src: url("./fonts/onest-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 
 :root {
-  --bg: #14122b;
-  --bg-2: #221d4a;
-  --surface: #2b245e;
-  --text: #f7f5ff;
-  --muted: #c3bce6;
-  --accent: #ff4fa3;
-  --accent-2: #2fe0ff;
-  --accent-3: #ffd23f;
-  --danger: #ff5a5f;
-  --radius: 14px;
+  /* Light: ink on paper. */
+  --paper: #f6f6f3;
+  --ink: #0c0c0c;
+  --muted: #4d4d4a;
+  --signal: #d7140a; /* red that reads on paper */
+  --signal-alt: #ff3b2f; /* red that reads on ink (inverted canvas) */
+  --on-signal: #f6f6f3;
+  --hairline: color-mix(in srgb, var(--ink) 14%, transparent);
+  --scrim: rgb(12 12 12 / 62%);
   --tap: 48px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color-scheme: dark;
+  --border: 2px;
+  --font-display: "Unbounded", "Onest", system-ui, sans-serif;
+  --font-ui: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 150ms;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Dark: the page itself is flipped. */
+    --paper: #0c0c0c;
+    --ink: #f2f2ee;
+    --muted: #a9a9a4;
+    --signal: #ff3b2f;
+    --signal-alt: #d7140a;
+    --on-signal: #0c0c0c;
+    --hairline: color-mix(in srgb, var(--ink) 16%, transparent);
+    --scrim: rgb(0 0 0 / 70%);
+  }
 }
 
 *,
@@ -27,14 +69,20 @@ html,
 body {
   margin: 0;
   height: 100%;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 100%;
   -webkit-text-size-adjust: 100%;
 }
 
 body {
   overscroll-behavior: none;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .arcade {
@@ -50,27 +98,43 @@ body {
 /* ---------------------------------------------------------------- header */
 .arcade-header {
   position: relative;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-  padding: 8px 10px;
+  gap: 10px 12px;
+  padding: 10px 12px 16px;
+}
+
+.arcade-header > .btn-back {
+  justify-self: start;
+}
+
+/* A static checker rule under the header: the world's first check pattern. */
+.arcade-header::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 6px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 12px, transparent 12px 24px) top / 100% 3px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 12px, var(--ink) 12px 24px) bottom / 100% 3px no-repeat;
 }
 
 .brand {
+  justify-self: center;
   margin: 0;
-  line-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   flex: 0 1 auto;
-}
-
-.brand img {
-  height: 40px;
-  width: auto;
-  max-width: 46vw;
+  font: 800 1.375rem/1 var(--font-display);
+  letter-spacing: -0.02em;
 }
 
 .controls {
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -80,23 +144,27 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
   min-width: var(--tap);
   min-height: var(--tap);
-  padding: 0 14px;
-  border: 2px solid color-mix(in srgb, var(--muted) 35%, transparent);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--text);
-  font: 700 1rem/1 var(--font);
+  padding: 0 16px;
+  border: var(--border) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 0.9375rem/1 var(--font-ui);
   text-decoration: none;
   cursor: pointer;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
 }
 
-.btn:hover {
-  border-color: var(--accent-2);
+/* The interaction motif is the game's own: hover and press flip the colours. */
+.btn:hover,
+.btn:active {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .btn-icon {
@@ -105,54 +173,67 @@ body {
 }
 
 .btn svg {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   flex: none;
 }
 
 .btn-back {
-  padding: 0 14px 0 8px;
+  padding: 0 16px 0 10px;
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #fff;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.9375rem;
+  letter-spacing: 0.01em;
+  padding: 0 24px;
 }
 
-.btn-primary:hover {
-  border-color: #fff;
+.btn-primary:hover,
+.btn-primary:active {
+  background: var(--signal);
+  border-color: var(--signal);
+  color: var(--on-signal);
 }
 
 .mode-toggle {
   display: inline-flex;
-  padding: 3px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 2px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  border: var(--border) solid var(--ink);
 }
 
 .mode-toggle button {
-  min-width: 52px;
-  min-height: 40px;
-  padding: 0 12px;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font: 800 0.95rem/1 var(--font);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 0.9375rem/1 var(--font-ui);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+}
+
+.mode-toggle button + button {
+  border-left: var(--border) solid var(--ink);
+}
+
+.mode-toggle button:hover {
+  background: var(--hairline);
 }
 
 .mode-toggle button[aria-pressed="true"] {
-  background: var(--accent-2);
-  color: #0d0a24;
+  background: var(--ink);
+  color: var(--paper);
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent-3);
-  outline-offset: 2px;
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
 }
 
 /* "Install app" button (shared/install.js) sized like the other header controls */
@@ -161,17 +242,40 @@ body {
   min-width: var(--tap);
   margin-left: 0;
   justify-content: center;
-  border: 2px solid color-mix(in srgb, var(--muted) 35%, transparent);
-  background: var(--surface);
-  color: var(--text);
+  padding: 0 16px;
+  border: var(--border) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 0.9375rem/1 var(--font-ui);
+  transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
 }
 
 .arcade-header .pwa-install-btn:hover {
-  border-color: var(--accent-2);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.arcade-header .pwa-install-btn:focus-visible {
+  outline: 3px solid var(--signal);
 }
 
 .arcade-header .pwa-install-help {
   top: 100%;
+  border: var(--border) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.arcade-header .pwa-install-close {
+  min-height: 44px;
+  border: var(--border) solid var(--ink);
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
 }
 
 /* ---------------------------------------------------------------- stage */
@@ -180,15 +284,32 @@ body {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  margin: 10px 12px 0;
+  overflow: hidden;
+}
+
+.screen {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 8px;
-  overflow: hidden;
+  position: relative;
+}
+
+/* The engine measures this box, so the canvas keeps 3px for its frame inside the clipped stage. */
+.screen-sizer {
+  position: absolute;
+  inset: 4px;
+  pointer-events: none;
 }
 
 .stage canvas {
   display: block;
-  border-radius: var(--radius);
+  border-radius: 0;
+  box-shadow: 0 0 0 3px var(--ink);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -201,7 +322,7 @@ body {
 }
 
 .stage canvas:focus-visible {
-  outline: 3px solid var(--accent-3);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 7px var(--signal);
 }
 
 .noscript {
@@ -209,10 +330,22 @@ body {
   text-align: center;
 }
 
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 /* ---------------------------------------------------------------- footer */
 .arcade-footer {
-  padding: 6px 10px 8px;
-  font-size: 0.75rem;
+  padding: 10px 12px 10px;
+  font-size: 0.8125rem;
   line-height: 1.5;
   color: var(--muted);
   text-align: center;
@@ -225,7 +358,7 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 0 6px;
+  gap: 0 8px;
 }
 
 .studio-credit img {
@@ -236,12 +369,19 @@ body {
 
 .arcade-footer a,
 .link-btn {
-  color: var(--text);
+  color: var(--ink);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.arcade-footer a:hover,
+.link-btn:hover {
+  text-decoration-thickness: 2px;
 }
 
 .link-btn {
+  min-height: 32px;
   padding: 2px 0;
   border: 0;
   background: none;
@@ -265,12 +405,10 @@ body {
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
-  width: min(260px, 86vw);
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--muted) 40%, transparent);
-  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+  width: min(270px, 86vw);
+  padding: 10px 14px;
+  border: var(--border) solid var(--ink);
+  background: var(--paper);
   text-align: left;
 }
 
@@ -281,15 +419,16 @@ body {
 }
 
 .feedback-menu li a {
-  display: block;
-  padding: 8px 4px;
-  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.9375rem;
   font-weight: 700;
 }
 
 .feedback-note {
   margin: 6px 0 0;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
@@ -297,49 +436,107 @@ body {
 .arcade-dialog {
   width: min(520px, 92vw);
   max-height: 88dvh;
-  padding: 20px 22px;
-  border: 2px solid color-mix(in srgb, var(--accent-2) 60%, transparent);
-  border-radius: 20px;
-  background: var(--bg-2);
-  color: var(--text);
-  box-shadow: 0 20px 60px rgb(0 0 0 / 55%);
+  padding: 24px 24px 20px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
   overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.arcade-dialog[open] {
+  animation: dialog-in 220ms var(--ease-out) both;
 }
 
 .arcade-dialog::backdrop {
-  background: rgb(8 6 20 / 70%);
+  background: var(--scrim);
+}
+
+@keyframes dialog-in {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
 }
 
 .arcade-dialog h2 {
-  margin: 0 0 12px;
-  font-size: 1.5rem;
-  color: var(--accent-2);
+  margin: 0 0 14px;
+  font: 800 1.5rem/1.15 var(--font-display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .arcade-dialog h3 {
-  margin: 16px 0 6px;
-  font-size: 1rem;
-  color: var(--accent-3);
+  margin: 22px 0 8px;
+  font: 700 1rem/1.3 var(--font-ui);
 }
 
 .arcade-dialog p {
   margin: 6px 0;
-  line-height: 1.45;
+  line-height: 1.5;
+}
+
+.arcade-dialog ul {
+  margin: 0;
+  padding-left: 1.2em;
+  line-height: 1.5;
 }
 
 .arcade-dialog .muted {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 .help-goal {
-  font-size: 1.05rem;
+  font-size: 1.0625rem;
+}
+
+/* Three illustrated steps: Flip, Dodge, Grab. */
+.help-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 16px 0 4px;
+  padding: 0;
+  list-style: none;
+  border: var(--border) solid var(--ink);
+}
+
+.help-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.help-steps li + li {
+  border-left: var(--border) solid var(--ink);
+}
+
+.help-steps strong {
+  font: 800 1rem/1.2 var(--font-display);
+}
+
+.help-step-icon svg {
+  display: block;
+  width: 32px;
+  height: 32px;
+  margin-bottom: 6px;
+}
+
+.help-steps li:nth-child(2) .help-step-icon {
+  color: var(--signal);
 }
 
 .controls-list {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 6px 12px;
+  gap: 8px 14px;
   margin: 0;
   align-items: center;
 }
@@ -350,11 +547,11 @@ body {
 
 kbd {
   display: inline-block;
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--muted) 45%, transparent);
-  font: 700 0.85rem/1.3 var(--font);
+  padding: 4px 8px;
+  border: var(--border) solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  font: 700 0.8125rem/1.3 var(--font-ui);
   white-space: nowrap;
 }
 
@@ -362,7 +559,11 @@ kbd {
   display: flex;
   justify-content: center;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 20px;
+}
+
+.dialog-actions .btn-primary {
+  min-width: 180px;
 }
 
 .dialog-actions.stack {
@@ -370,14 +571,28 @@ kbd {
   align-items: stretch;
 }
 
+/* Long How to Play: the main action stays in reach. */
+.dialog-actions.sticky {
+  position: sticky;
+  bottom: -20px;
+  margin: 20px -24px -20px;
+  padding: 14px 24px 18px;
+  background: var(--paper);
+  border-top: var(--border) solid var(--ink);
+}
+
+.dialog-hint {
+  text-align: center;
+}
+
 .pause-meta {
-  margin-top: 16px;
+  margin-top: 18px;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 
@@ -386,7 +601,105 @@ kbd {
   transform: none;
   width: auto;
   margin-top: 8px;
-  box-shadow: none;
+}
+
+/* Option switches (Calm patterns). */
+.options {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: var(--border) solid var(--hairline);
+}
+
+.option-row + .option-row {
+  margin-top: 10px;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 1rem/1.2 var(--font-ui);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.switch-track {
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 26px;
+  border: var(--border) solid var(--ink);
+  background: var(--paper);
+  transition: background-color var(--t-fast) var(--ease-out);
+}
+
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  background: var(--ink);
+  transition: transform var(--t-fast) var(--ease-out), background-color var(--t-fast) var(--ease-out);
+}
+
+.switch[aria-checked="true"] .switch-track {
+  background: var(--ink);
+}
+
+.switch[aria-checked="true"] .switch-track::after {
+  background: var(--paper);
+  transform: translateX(22px);
+}
+
+.switch:disabled {
+  cursor: default;
+}
+
+.switch:disabled .switch-track {
+  opacity: 0.6;
+}
+
+.option-hint {
+  margin: 2px 0 0 60px !important;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Game over */
+.go-note {
+  font-size: 1.0625rem;
+}
+
+.go-score {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 14px 0 12px !important;
+  padding: 10px 0;
+  border-top: var(--border) solid var(--ink);
+  border-bottom: var(--border) solid var(--ink);
+}
+
+.go-score-label {
+  font-weight: 700;
+}
+
+.go-score-num {
+  font: 800 clamp(2.5rem, 9vw, 3.5rem)/1 var(--font-display);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.gameover.is-new .go-score-num {
+  color: var(--signal);
 }
 
 .score-list {
@@ -394,7 +707,7 @@ kbd {
   grid-template-columns: 1fr auto;
   gap: 6px 16px;
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 
 .score-list dt {
@@ -403,30 +716,43 @@ kbd {
 
 .score-list dd {
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-.score-list dd.big {
-  font-size: 1.6rem;
-  color: var(--accent-3);
-}
-
+/* New best: concentric rings open out once (drawn SVG). */
 .celebrate {
-  text-align: center;
-  font-size: 1.6rem;
-  letter-spacing: 0.3em;
-  color: var(--accent-3);
-  animation: arcade-pop 0.6s ease-out both;
+  display: flex;
+  justify-content: center;
+  margin: -4px 0 8px;
 }
 
-.gameover.is-new h2 {
-  color: var(--accent-3);
+.rings {
+  width: 112px;
+  height: 112px;
 }
 
-@keyframes arcade-pop {
+.rings .ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  transform-origin: 60px 60px;
+  animation: ring-open 700ms var(--ease-out) both;
+}
+
+.rings .ring-a { animation-delay: 0ms; }
+.rings .ring-b { animation-delay: 80ms; }
+.rings .ring-c { animation-delay: 160ms; }
+.rings .ring-d { animation-delay: 240ms; }
+
+.rings .ring-core {
+  fill: var(--signal);
+}
+
+@keyframes ring-open {
   from {
-    transform: scale(0.4);
+    transform: scale(0.2);
     opacity: 0;
   }
   to {
@@ -436,27 +762,44 @@ kbd {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .celebrate {
+  .rings .ring,
+  .arcade-dialog[open] {
     animation: none;
+  }
+  .btn,
+  .mode-toggle button,
+  .switch-track,
+  .switch-track::after {
+    transition: none;
   }
 }
 
 /* ---------------------------------------------------------------- narrow screens */
-@media (max-width: 600px) {
-  .arcade-header {
-    padding: 6px 8px;
-  }
+@media (max-width: 900px) {
   .controls {
-    order: 3;
-    width: 100%;
+    grid-column: 1 / -1;
+    justify-self: stretch;
     justify-content: center;
-  }
-  .brand img {
-    height: 34px;
   }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 600px) {
+  .controls {
+    justify-content: space-between;
+  }
+  .arcade-header {
+    padding: 8px 10px 16px;
+  }
+  .arcade-header::after {
+    left: 10px;
+    right: 10px;
+  }
+  .stage {
+    margin: 10px 10px 0;
+  }
+}
+
+@media (max-width: 480px) {
   .btn-back-label {
     position: absolute;
     width: 1px;
@@ -468,6 +811,33 @@ kbd {
   .btn-back {
     padding: 0;
     width: var(--tap);
+  }
+  .help-steps {
+    grid-template-columns: 1fr;
+  }
+  .help-steps li {
+    display: grid;
+    grid-template-columns: 40px 1fr;
+    column-gap: 12px;
+    align-items: center;
+  }
+  .help-steps li .help-step-icon {
+    grid-row: span 2;
+  }
+  .help-step-icon svg {
+    margin: 0;
+  }
+  .help-steps li + li {
+    border-left: 0;
+    border-top: var(--border) solid var(--ink);
+  }
+  .arcade-dialog {
+    padding: 20px 18px 16px;
+  }
+  .dialog-actions.sticky {
+    margin: 20px -18px -16px;
+    padding: 12px 18px 16px;
+    bottom: -16px;
   }
 }
 

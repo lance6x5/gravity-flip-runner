@@ -1,19 +1,104 @@
-/* Flipside: game-specific styling on top of style.base.css (colours come from arcade.config.js). */
+/* Flipside: game-specific styling on top of style.base.css (all colours are its tokens). */
 
-body {
+/* Brand mark: the floor/ceiling split, a runner on each side, a red flip arc. */
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.brand-mark .bm-ink {
+  fill: var(--ink);
+}
+
+.brand-mark .bm-paper {
+  fill: var(--paper);
+}
+
+.brand-mark .bm-arrow {
+  fill: none;
+  stroke: var(--signal);
+  stroke-width: 5;
+}
+
+/* The stage ground: still concentric rings around the game (never animated). */
+.stage {
   background:
-    radial-gradient(1200px 600px at 15% -10%, rgb(255 62 165 / 18%), transparent 60%),
-    radial-gradient(900px 500px at 110% 110%, rgb(35 229 255 / 16%), transparent 60%),
-    var(--bg);
+    repeating-radial-gradient(circle at 50% 45%, var(--hairline) 0 1.5px, transparent 1.5px 12px);
 }
 
-.stage canvas {
-  box-shadow:
-    0 0 0 2px rgb(35 229 255 / 35%),
-    0 0 28px rgb(255 62 165 / 25%),
-    0 18px 40px rgb(0 0 0 / 45%);
+/* Phone held upright: the space under the game becomes a big flip pad in the thumb zone.
+   The whole stage takes taps; the pad just shows where. */
+.flip-pad {
+  display: none;
 }
 
-.arcade-dialog {
-  border-color: rgb(255 62 165 / 60%);
+@media (orientation: portrait) and (max-width: 1100px) {
+  .screen {
+    flex: 0 1 auto;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    max-height: 64%;
+  }
+
+  .flip-pad {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 104px;
+    margin: 14px 3px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--ink);
+    background:
+      repeating-radial-gradient(circle at 50% 50%, var(--ink) 0 2px, transparent 2px 14px),
+      var(--paper);
+    box-shadow: 0 0 0 3px var(--ink);
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
+  }
+
+  .flip-pad svg,
+  .flip-pad span {
+    position: relative;
+    background: var(--paper);
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+
+  .flip-pad svg {
+    width: 48px;
+    height: 48px;
+    padding: 4px;
+  }
+
+  .flip-pad span {
+    padding: 8px 14px;
+    font: 800 0.9375rem/1 var(--font-display);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  /* Press feedback: the pad flips, like the world does. */
+  .flip-pad.is-pressed {
+    background:
+      repeating-radial-gradient(circle at 50% 50%, var(--paper) 0 2px, transparent 2px 14px),
+      var(--ink);
+  }
+
+  .flip-pad.is-pressed svg,
+  .flip-pad.is-pressed span {
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 0 0 2px var(--paper);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-pad {
+    transition: none;
+  }
 }

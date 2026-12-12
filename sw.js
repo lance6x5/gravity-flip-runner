@@ -7,7 +7,7 @@
 // Cross-origin requests (e.g. the anonymous visit counter) are never cached or intercepted.
 
 const GAME_ID = 'gravity-flip-runner';
-const CACHE_VERSION = '1.0.0';
+const CACHE_VERSION = '1.1.0';
 const CACHE_PREFIX = `familyArcade-${GAME_ID}-`;
 const CACHE = `${CACHE_PREFIX}v${CACHE_VERSION}`;
 
@@ -40,7 +40,10 @@ const ASSETS = [
   './icons/silverlight-mark.svg',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/maskable-512.png'
+  './icons/maskable-512.png',
+  './fonts/unbounded-latin-800-normal.woff2',
+  './fonts/onest-latin-400-normal.woff2',
+  './fonts/onest-latin-700-normal.woff2'
 ];
 
 self.addEventListener('install', (event) => {

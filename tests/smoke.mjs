@@ -224,13 +224,27 @@ await step('touch + mouse input', async () => {
   return await state();
 });
 
+// Switching mode mid-run asks first ("Switch to Pro Mode?"); confirm when asked.
+async function pickMode(id) {
+  await ev(`document.getElementById('${id}').click()`);
+  let asked = false;
+  if (await ev(`!!document.getElementById('mode-dialog')?.open`)) {
+    asked = true;
+    await ev(`document.querySelector('#mode-dialog .btn-primary').click()`);
+    assert(!(await ev(`document.getElementById('mode-dialog').open`)), 'mode dialog closes after confirming');
+  }
+  return asked;
+}
+
 await step('Kid/Pro toggle persists', async () => {
-  await ev(`document.getElementById('mode-pro').click()`);
+  if ((await state())?.state !== 'playing') await key((cfg.keys || ['Space'])[0]);
+  await sleep(200);
+  const asked = await pickMode('mode-pro');
   assert((await ev(`localStorage.getItem('${prefix}difficulty')`)) === 'pro', 'pro saved');
   assert((await ev(`document.getElementById('mode-pro').getAttribute('aria-pressed')`)) === 'true', 'aria-pressed');
-  await ev(`document.getElementById('mode-kid').click()`);
+  await pickMode('mode-kid');
   assert((await ev(`localStorage.getItem('${prefix}difficulty')`)) === 'kid', 'kid saved');
-  return 'kid -> pro -> kid';
+  return `kid -> pro -> kid${asked ? ' (asked before ending the run)' : ''}`;
 });
 
 await step('pause / resume (P, Esc, button, hidden tab)', async () => {

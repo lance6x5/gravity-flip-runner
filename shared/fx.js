@@ -28,7 +28,7 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const rand = (lo, hi) => lo + Math.random() * (hi - lo);
 
 /** Create an effects system. Call update(dt) every tick and draw(ctx) every frame. */
-export function createFx({ reducedMotion = prefersReducedMotion(), maxParticles = 600 } = {}) {
+export function createFx({ reducedMotion = prefersReducedMotion(), maxParticles = 600, font = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', textWeight = 800 } = {}) {
   const particles = [];
   const tweens = [];
   const texts = [];
@@ -115,10 +115,11 @@ export function createFx({ reducedMotion = prefersReducedMotion(), maxParticles 
     return { x: (Math.random() * 2 - 1) * m, y: (Math.random() * 2 - 1) * m };
   }
 
-  function draw(ctx) {
+  /** mapColor lets a game pass colour roles (e.g. 'fig') and resolve them at draw time (palette swaps). */
+  function draw(ctx, mapColor = (c) => c) {
     for (const p of particles) {
       ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
-      ctx.fillStyle = p.color;
+      ctx.fillStyle = mapColor(p.color);
       if (p.shape === 'square') ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
       else {
         ctx.beginPath();
@@ -129,8 +130,8 @@ export function createFx({ reducedMotion = prefersReducedMotion(), maxParticles 
     ctx.globalAlpha = 1;
     for (const t of texts) {
       ctx.globalAlpha = clamp(t.life / t.max, 0, 1);
-      ctx.fillStyle = t.color;
-      ctx.font = `800 ${t.size}px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif`;
+      ctx.fillStyle = mapColor(t.color);
+      ctx.font = `${textWeight} ${t.size}px ${font}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(t.text, t.x, t.y);

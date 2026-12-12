@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import {
   MODES, PS, FLOOR_Y, CEIL_Y, PLAYER_X, SPIKE_W, STAR_POINTS, PX_PER_METER, RUNWAY, FLIP_TIME,
   createRng, speedFor, rampLevel, scoreFor, minClear, gapCovers, rectsOverlap, circleRectOverlap,
-  spikeBox, createWorld, generateUntil, lanesBlockedAt, createRun, stepRun
+  spikeBox, createWorld, generateUntil, lanesBlockedAt, createRun, stepRun,
+  createSwapGate, SWAP_GAP, causeText
 } from '../logic.js';
 
 const DT = 1 / 60;
@@ -188,4 +189,38 @@ test('a simple bot that flips away from hazards survives a long kid run', () => 
     stepRun(s, DT, want && s.grounded ? want : null);
   }
   assert.ok(s.lives >= 1 && s.d > 10000, `bot reached ${Math.round(s.d)} px with ${s.lives} lives`);
+});
+
+test('the run remembers what hit it, in plain words for the game-over screen', () => {
+  const s = createRun('pro', 3);
+  assert.equal(s.lastHit, null);
+  s.d = RUNWAY + 200;
+  s.world.spikes.push({ side: 'floor', x: s.d + PLAYER_X + 4, w: SPIKE_W });
+  for (let i = 0; i < 5 && s.alive; i++) stepRun(s, DT);
+  assert.equal(s.alive, false);
+  assert.equal(s.lastHit, 'spike');
+  assert.equal(causeText('spike'), 'A spike got you.');
+  assert.equal(causeText('fall'), 'You fell through a hole.');
+  assert.equal(causeText('mover'), 'A zapper got you.');
+  assert.equal(causeText(null), 'Run over.');
+});
+
+test('palette swaps are rate-limited well under 3 flashes per second', () => {
+  const gate = createSwapGate();
+  // Mash flips 20 times a second for 3 seconds.
+  let want = 0;
+  const times = [];
+  for (let i = 0; i < 180; i++) {
+    if (i % 3 === 0) want = 1 - want;
+    if (gate.step(DT, want)) times.push(i * DT);
+  }
+  for (let i = 1; i < times.length; i++) assert.ok(times[i] - times[i - 1] >= SWAP_GAP - 1e-9, 'gap between swaps');
+  // A flash is a pair of opposing swaps (dark then light): at most ~1.5 flashes per second.
+  assert.ok(times.length / 2 / 3 < 2, `${times.length} swaps in 3 s`);
+  // A single flip swaps at once (no input lag on the palette when you are not mashing).
+  const g2 = createSwapGate();
+  assert.equal(g2.step(DT, 1), true);
+  assert.equal(g2.shown, 1);
+  g2.reset();
+  assert.equal(g2.shown, 0);
 });

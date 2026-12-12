@@ -214,7 +214,8 @@ test('service worker precaches every runtime file, and only files that exist', (
   const runtime = [
     ...readdirSync(join(ROOT, 'shared')).filter((f) => /\.(js|css)$/.test(f)).map((f) => `./shared/${f}`),
     ...readdirSync(ROOT).filter((f) => /\.(js|css|html|json)$/.test(f) && !['sw.js', 'package.json', '404.html'].includes(f)).map((f) => `./${f}`),
-    ...readdirSync(join(ROOT, 'icons')).map((f) => `./icons/${f}`)
+    ...readdirSync(join(ROOT, 'icons')).map((f) => `./icons/${f}`),
+    ...(existsSync(join(ROOT, 'fonts')) ? readdirSync(join(ROOT, 'fonts')).filter((f) => f.endsWith('.woff2')).map((f) => `./fonts/${f}`) : [])
   ];
   for (const f of runtime) assert.ok(swAssets.includes(f), `sw.js ASSETS is missing ${f}`);
 });
@@ -259,4 +260,24 @@ test('only shared/scores.js touches localStorage directly', () => {
 
 test('LICENSE has the required notice', () => {
   assert.match(read('LICENSE.md'), /Required Notice: Copyright 2026 Silverlight DevTech/);
+});
+
+test('fonts are self-hosted, listed with their hashes, and never fetched from the web', () => {
+  const css = read('style.base.css');
+  const faces = [...css.matchAll(/url\("\.\/fonts\/([^"]+\.woff2)"\)/g)].map((m) => m[1]);
+  assert.ok(faces.length >= 1, 'style.base.css declares @font-face rules');
+  assert.match(css, /font-display: swap/);
+  const notices = read('THIRD-PARTY-NOTICES.md');
+  for (const f of faces) {
+    assert.ok(existsSync(join(ROOT, 'fonts', f)), `fonts/${f} exists`);
+    assert.ok(notices.includes(f), `THIRD-PARTY-NOTICES.md lists ${f}`);
+  }
+  assert.doesNotMatch(css + html, /fonts\.googleapis|fonts\.gstatic|cdn\.jsdelivr/, 'no web fonts from the internet');
+});
+
+test('colours are tokens: light and dark sets, no raw hex outside :root blocks', () => {
+  const css = read('style.base.css') + read('style.css');
+  assert.match(css, /@media \(prefers-color-scheme: dark\)/);
+  const withoutRoot = css.replace(/:root\s*\{[^}]*\}/g, '');
+  assert.doesNotMatch(withoutRoot, /#[0-9a-fA-F]{3,8}/, 'component rules use custom properties');
 });

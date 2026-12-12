@@ -9,14 +9,17 @@
   <meta name="description" content="Flipside is a free gravity-flip runner for kids and grown-ups. Tap or press Space to flip between the floor and the ceiling, dodge spikes and holes, and collect stars. Works offline, no ads.">
   <meta name="author" content="Silverlight DevTech">
   <meta name="copyright" content="© 2026 Silverlight DevTech">
-  <meta name="theme-color" content="#120d2e">
-  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0c0c" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
   <meta property="og:title" content="Flipside: Flip gravity. Dodge everything.">
   <meta property="og:description" content="A free gravity-flip runner for the whole family. Kid Mode and Pro Mode, works offline, no ads.">
   <meta property="og:type" content="website">
   <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="manifest" href="./manifest.json">
+  <link rel="preload" href="./fonts/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/onest-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./style.base.css">
   <link rel="stylesheet" href="./shared/install.css">
   <link rel="stylesheet" href="./style.css">
@@ -28,20 +31,31 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="btn-back-label">More games</span>
       </a>
-      <h1 class="brand"><img src="./icons/logo-dark.svg" alt="Flipside" width="144" height="40"></h1>
+      <h1 class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><rect class="bm-paper" width="64" height="64"/><rect class="bm-ink" width="64" height="32"/><rect class="bm-paper" x="0" y="29" width="4" height="3"/><rect class="bm-ink" x="4" y="32" width="4" height="3"/><rect class="bm-paper" x="8" y="29" width="4" height="3"/><rect class="bm-ink" x="12" y="32" width="4" height="3"/><rect class="bm-paper" x="16" y="29" width="4" height="3"/><rect class="bm-ink" x="20" y="32" width="4" height="3"/><rect class="bm-paper" x="24" y="29" width="4" height="3"/><rect class="bm-ink" x="28" y="32" width="4" height="3"/><rect class="bm-paper" x="32" y="29" width="4" height="3"/><rect class="bm-ink" x="36" y="32" width="4" height="3"/><rect class="bm-paper" x="40" y="29" width="4" height="3"/><rect class="bm-ink" x="44" y="32" width="4" height="3"/><rect class="bm-paper" x="48" y="29" width="4" height="3"/><rect class="bm-ink" x="52" y="32" width="4" height="3"/><rect class="bm-paper" x="56" y="29" width="4" height="3"/><rect class="bm-ink" x="60" y="32" width="4" height="3"/><rect class="bm-paper" x="38" y="7" width="16" height="16"/><rect class="bm-ink" x="10" y="41" width="16" height="16"/><path class="bm-arrow" d="M18 38c0-11 8-17 18-17"/></svg>
+        <span class="brand-name">Flipside</span>
+      </h1>
       <div class="controls">
         <div class="mode-toggle" role="group" aria-label="Difficulty">
           <button type="button" id="mode-kid" aria-pressed="true">Kid</button>
           <button type="button" id="mode-pro" aria-pressed="false">Pro</button>
         </div>
-        <button type="button" class="btn btn-icon" id="btn-help" aria-label="How to play" title="How to play">?</button>
-        <button type="button" class="btn btn-icon" id="btn-mute" aria-label="Mute" aria-pressed="false" title="Mute (all arcade games)">♪</button>
-        <button type="button" class="btn btn-icon" id="btn-pause" aria-label="Pause" title="Pause (P)">II</button>
+        <button type="button" class="btn btn-icon" id="btn-help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.2 9a3 3 0 1 1 4.3 2.7c-.9.4-1.5 1.1-1.5 2.1v.7" fill="none" stroke="currentColor" stroke-width="2.4"/><rect x="10.6" y="16.9" width="2.8" height="2.8" fill="currentColor"/></svg></button>
+        <button type="button" class="btn btn-icon" id="btn-mute" aria-label="Mute" aria-pressed="false" title="Mute (all arcade games)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/></svg></button>
+        <button type="button" class="btn btn-icon" id="btn-pause" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4.2" height="14" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" fill="currentColor"/></svg></button>
       </div>
     </header>
 
     <main class="stage" id="stage">
-      <canvas id="game" tabindex="0" role="img" aria-label="Flipside game. Press Space or tap to flip gravity between the floor and the ceiling. Avoid spikes, holes and zappers; collect stars."></canvas>
+      <div class="screen" id="screen">
+        <div class="screen-sizer" id="screen-sizer" aria-hidden="true"></div>
+        <canvas id="game" tabindex="0" role="img" aria-label="Flipside game. Press Space or tap to flip gravity between the floor and the ceiling. Avoid spikes, holes and zappers; collect stars."></canvas>
+      </div>
+      <div class="flip-pad" id="flip-pad" aria-hidden="true">
+        <svg viewBox="0 0 48 48" focusable="false"><path d="M16 20V8M10 14l6-6 6 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/><path d="M32 28v12M26 34l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square"/></svg>
+        <span>Tap to flip</span>
+      </div>
+      <p class="sr-only" id="game-status" aria-live="polite"></p>
       <noscript><p class="noscript">Flipside needs JavaScript to run.</p></noscript>
     </main>
 
@@ -57,7 +71,7 @@
         <a href="https://lance6x5.github.io/">More apps</a>
       </p>
       <div class="footer-meta">
-        <span data-version>Flipside v1.0.0</span>
+        <span data-version>Flipside v1.1.0</span>
         <span class="sep" aria-hidden="true">·</span>
         <span data-feedback></span>
         <span class="sep" aria-hidden="true" hidden>·</span>
